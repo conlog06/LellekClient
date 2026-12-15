@@ -37,12 +37,17 @@ module.exports = function v33(ctx) {
   ipcMain.handle('ct:join', async () => {
     const cfg = await remoteConfig(); const address = (store.settings.ctAddress || cfg.crafterteam?.address || '').trim();
     if (!address) throw new Error('Noch keine CrafterTeam-Adresse eingetragen (Optionen → CrafterTeam)');
+    // Version des Servers ermitteln (z. B. „Paper 26.3“ oder bei Proxys „BungeeCord 1.8.x-26.4“) → passende Instanz
+    let target = null;
+    try { const { host, port } = await resolveAddr(address); const st = await pingServer(host, port, 5000); const vs = String(st.version || '').match(/\b\d+\.\d+(\.\d+)?\b/g) || []; target = vs.sort((a, b) => ctx.cmpVer(a, b)).pop() || null; } catch {}
+    const presets = await handlers['presets:list'](null);
+    const fabric = presets.filter(x => x.loader === 'fabric').sort((a, b) => ctx.cmpVer(a.version, b.version));
+    const pick = (target && (fabric.find(x => x.version === target) || [...fabric].reverse().find(x => ctx.cmpVer(x.version, target) <= 0))) || fabric[fabric.length - 1] || presets[0];
     let p = store.profiles.find(x => x.ctProfile);
+    if (p && pick && target && p.version !== pick.version && ctx.cmpVer(p.version, target) > 0) { p.ctProfile = false; p.name = p.name === 'CrafterTeam' ? `CrafterTeam ${p.version}` : p.name; p = null; } // Instanz neuer als der Server → passende anlegen
     if (!p) {
-      const presets = await handlers['presets:list'](null);
-      const pick = presets.find(x => x.latest && x.loader === 'fabric') || presets.find(x => x.loader === 'fabric') || presets[0];
       if (!pick) throw new Error('Keine passende Vorlage gefunden');
-      send('launch:progress', { task: 'CrafterTeam-Instanz wird eingerichtet', percent: 0.1 });
+      send('launch:progress', { task: `CrafterTeam-Instanz (${pick.version}) wird eingerichtet`, percent: 0.1 });
       const r = await handlers['presets:create'](null, pick.key);
       p = profileById(r.id); p.name = 'CrafterTeam'; p.icon = '🐉'; p.color = '#2FA84F'; p.ctProfile = true; saveStore();
       send('profiles:changed', store.profiles);

@@ -4,6 +4,10 @@
 - **Mac mit M1–M4 (Apple Silicon):** `LellekClient-Mac-AppleSilicon.dmg` (oder `.zip`)
 - **Mac mit Intel:** `LellekClient-Mac-Intel.dmg` (oder `.zip`)
 
+## Neu in 3.3.1
+
+- CrafterTeam „Beitreten“ wählt die Minecraft-Version passend zum Server (statt immer der neuesten)
+
 ## Neu in 3.3
 
 - **CrafterTeam auf der Startseite**: Spielerzahl, Neuigkeiten/Events und „Beitreten“ – legt bei Bedarf eine passende Instanz an. Admins legen die Adresse für alle fest und schreiben Neuigkeiten direkt im Launcher
