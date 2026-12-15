@@ -2280,9 +2280,9 @@ ipcMain.handle('friends:edit', (_e, { uuid, nick, fav }) => {
   if (fav !== undefined) f.fav = !!fav;
   setMyFriends(list); return friendList();
 });
-ipcMain.handle('friends:invite', async (_e, { uuid, message }) => {
+ipcMain.handle('friends:invite', async (_e, { uuid, message, server: srvOverride }) => {
   const ids = [...running.keys()], ctx = ids.length ? gameContext.get(ids[0]) || {} : {}, p = ids.length ? store.profiles.find(x => x.id === ids[0]) : null;
-  const r = await presenceCall('POST', '/v1/friends/invite', { uuid, message: String(message || '').slice(0, 120), server: streamerActive() ? null : (ctx.server || null), version: p?.version || null });
+  const r = await presenceCall('POST', '/v1/friends/invite', { uuid, message: String(message || '').slice(0, 120), server: streamerActive() ? null : (srvOverride || ctx.server || null), version: p?.version || null });
   if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || `Einladung fehlgeschlagen (${r.status})`); }
   return true;
 });
@@ -3537,6 +3537,11 @@ globalThis.__lellekTest.prepareGraphics = prepareGraphics;
   const _iv = importVanillaSettings;
   importVanillaSettings = async function (p, log, force) { const r = await _iv(p, log, force); if (r) { try { const f = path.join(instanceDir(p), 'options.txt'); const t = await fsp.readFile(f, 'utf8'); await fsp.writeFile(f, t.replace(/^fullscreen:true$/m, 'fullscreen:false').replace(/^fullscreenResolution:.*\r?\n?/m, '')); } catch {} } return r; };
 }
+
+// ---------- 3.3: Hooks für Module (Spiel-Log-Zeilen, Spielende) ----------
+const lineHooks = [], closeHooks = [];
+{ const _tg = trackGameLog; trackGameLog = function (p, line) { for (const f of lineHooks) { try { f(p, line); } catch {} } return _tg(p, line); }; }
+{ const _s = send; send = function (ch, payload) { if (ch === 'launch:closed') for (const f of closeHooks) { try { f(payload); } catch {} } return _s(ch, payload); }; }
 const v3 = {
   app, ipcMain, shell, dialog, clipboard, JAVA_DIR, INSTANCES, store, saveStore, saveStoreNow, send, handlers, wrapHandler, logLauncher, notify,
   profileById, instanceDir, kindDir, backupDir, DATA_DIR, ROOT, SKINS_DIR, running, gameContext,
@@ -3544,6 +3549,7 @@ const v3 = {
   pickVersion, pickFile, modrinthVersions, installModrinthVersion, ensureFabricApi, newProfileFrom, neoforgeVersions, tmSnapshotQuiet,
   lookupPlayer, skinFor, ACHIEVEMENTS, levelInfo,
   get win() { return win; }, get currentAuth() { return currentAuth; }, logWin: () => logWin,
+  presenceCall, presenceBase, pingServer, CLIENT_VERSION, lineHooks, closeHooks, logLines: (id) => logHistory.get(id)?.lines || [], sendLog,
 };
 require('./main/index.js')(v3);
 // Welt-Backups zusätzlich in den Spiegel-Ordner kopieren (OneDrive/Google Drive …)

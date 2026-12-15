@@ -1,4 +1,4 @@
-// LellekPresence 2.5 – Freundesliste für LellekClient: Anfragen, Online-Status, Einladungen, Chat, Party
+// LellekPresence 3.3 – Freundesliste für LellekClient: Anfragen, Online-Status, Einladungen, Chat, Party
 // Start:  node presence-server.js        (Node.js 18 oder neuer, keine Pakete nötig)
 // Port:   PORT (Render setzt ihn automatisch), sonst 8767.
 //
@@ -13,7 +13,8 @@
 const http = require('http');
 const crypto = require('crypto');
 const PORT = Number(process.env.PORT) || 8767;
-const VERSION = '2.5';
+const VERSION = '3.3';
+const data33 = require('./data33');
 const CHAT_MS = 7 * 24 * 3600000;      // ungelesene Nachrichten bleiben 7 Tage
 const PARTY_MAX = 10;
 const ONLINE_MS = 150000;             // ohne Meldung seit 2,5 min = offline
@@ -41,6 +42,7 @@ const clean = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g,
 const STATUSES = ['online', 'away', 'dnd', 'invisible'];
 
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' }); res.end(obj === undefined ? '' : JSON.stringify(obj)); }
+function rawBody(req, max) { return new Promise((resolve) => { let d = '', over = false; req.on('data', c => { if (over) return; d += c; if (d.length > max) { over = true; resolve(null); } }); req.on('end', () => { if (!over) resolve(d); }); req.on('error', () => resolve(null)); }); }
 function body(req) { return new Promise((resolve) => { let d = ''; req.on('data', c => { d += c; if (d.length > 65536) req.destroy(); }); req.on('end', () => { try { resolve(JSON.parse(d || '{}')); } catch { resolve({}); } }); }); }
 function auth(req) { const t = (req.headers.authorization || '').replace(/^Bearer /, ''); const s = tokens.get(t); if (!s || s.exp < Date.now()) return null; return s; }
 function mark(map, a, b) { if (!map.has(a)) map.set(a, new Map()); map.get(a).set(b, Date.now()); }
@@ -82,13 +84,13 @@ const server = http.createServer(async (req, res) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const h = hits.get(ip) || { n: 0, t: Date.now() }; if (Date.now() - h.t > 60000) { h.n = 0; h.t = Date.now(); } h.n++; hits.set(ip, h);
   if (h.n > 300) return send(res, 429, { error: 'Zu viele Anfragen' });
-  if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE' }); return res.end(); }
+  if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Admin-Key', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE' }); return res.end(); }
   const u = new URL(req.url, 'http://x');
   try {
     // ---- Status der Anlage ----
     if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/health' || u.pathname === '/v1/stats')) {
       let n = 0; for (const x of users.values()) if (isOnline(x) && x.status !== 'invisible') n++;
-      return send(res, 200, { ok: true, service: 'LellekPresence', version: VERSION, players: n });
+      return send(res, 200, { ok: true, service: 'LellekPresence', version: VERSION, players: n, ...data33.status() });
     }
 
     // ---- Anmeldung (Mojang hasJoined) ----
@@ -259,6 +261,9 @@ const server = http.createServer(async (req, res) => {
       if (act === 'cancel') { party.launchAt = 0; touch(party); return send(res, 200, socialOf(s.uuid)); }
       return send(res, 404, { error: 'Unbekannte Party-Aktion' });
     }
+
+    // ---- 3.3: Modpacks, Neuigkeiten, Absturzberichte, Einstellungen ----
+    if (await data33.route(req, res, u, { send, auth, rawBody })) return;
 
     // ---- Alter Abruf (LellekClient bis 2.1): aus Datenschutzgründen ohne Inhalt ----
     if (req.method === 'GET' && u.pathname === '/v1/presence') {

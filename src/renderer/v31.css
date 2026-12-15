@@ -42,3 +42,29 @@ body.idle-pause .hg-tiles, body.idle-pause .launch:disabled, body.idle-pause .pa
 /* 3.2 Benachrichtigungen */
 .notif-seg { flex-shrink: 0; }
 .notif-seg button { font-size: 12px; padding: 5px 10px; white-space: nowrap; }
+
+/* 3.3 CrafterTeam */
+.ct-card { display: grid; gap: 8px; border-color: color-mix(in srgb, #2FA84F 45%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, #2FA84F 14%, var(--surface)), var(--surface)); }
+.ct-head { display: flex; align-items: center; gap: 10px; }
+.ct-logo { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, #2FA84F 30%, transparent); }
+.ct-motd { font-size: 12px; color: var(--muted); }
+.ct-news { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 12.5px; align-items: center; }
+.ct-news .muted { grid-column: 2; }
+/* FPS / Benchmark */
+.bench-list { display: grid; gap: 8px; margin-top: 8px; }
+.bench-row { display: grid; grid-template-columns: 110px 1fr 140px 90px; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.bench-row.rec { border-color: var(--accent); }
+.bench-bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; } .bench-bar i { display: block; height: 100%; background: var(--accent); }
+/* Shader */
+.shader-rec { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+.shader-rec-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.shader-tile { cursor: pointer; display: grid; gap: 4px; } .shader-tile .st-img { height: 110px; border-radius: 10px; background: var(--panel2) center/cover; }
+.shader-tile span { font-size: 12px; }
+.shader-cmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-height: 64vh; overflow-y: auto; }
+.sc-col { display: grid; gap: 8px; align-content: start; } .sc-col img { width: 100%; border-radius: 10px; cursor: zoom-in; aspect-ratio: 16/9; object-fit: cover; }
+/* Modpacks */
+.pack-code { font: 700 30px/1.2 var(--font-display, inherit); letter-spacing: .12em; text-align: center; padding: 14px; margin: 12px 0; border: 2px dashed var(--accent); border-radius: 14px; color: var(--accent); user-select: all; word-break: break-all; }
+.pack-input { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+.pack-prev { display: grid; gap: 4px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.pack-banner { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin: 0 0 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.admin-card { display: grid; gap: 8px; padding: 12px; margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }

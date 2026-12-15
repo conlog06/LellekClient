@@ -167,6 +167,7 @@ function drawCard() {
   const u = S.usage[s.profileId];
   const max = (u?.max) || s.memory * 1073741824;
   $('#ramBar').style.width = u?.rss ? Math.min(100, u.rss / max * 100) + '%' : '0'; $('#ramTxt').textContent = u?.rss && s.running ? fmtMb(u.rss) : '–';
+  if (!s.running) { $('#fpsTxt').textContent = '–'; $('#fpsBar').style.width = '0'; }
   $('#cpuBar').style.width = u?.cpu != null && s.running ? Math.min(100, u.cpu) + '%' : '0'; $('#cpuTxt').textContent = u?.cpu != null && s.running ? Math.round(u.cpu) + ' %' : '–';
   const stop = $('#stop');
   if (s.running) { stop.className = 'stop'; stop.textContent = '■ Beenden'; stop.onclick = async () => { if (!confirm(`„${s.name}“ wirklich beenden? Nicht gespeicherte Fortschritte gehen verloren.`)) return; await api.launchKill(s.profileId); }; }
@@ -190,6 +191,7 @@ async function select(id) {
 api.onLog(({ profileId, line, lines }) => { if (profileId && profileId === S.sel) addLines(lines || [line]); else if (profileId && !S.sessions.some(s => s.profileId === profileId)) loadSessions(); });
 api.onProgress(({ profileId, task, percent }) => { if (!profileId) return; S.progress[profileId] = { task, percent }; if (profileId === S.sel) drawCard(); });
 api.onClosed(({ profileId }) => { setTimeout(loadSessions, 300); });
+api.v33?.onFps?.(({ profileId, fps }) => { S.fps = S.fps || {}; S.fps[profileId] = fps; if (profileId === S.sel) { $('#fpsTxt').textContent = fps + ' FPS'; $('#fpsBar').style.width = Math.min(100, fps / 2.4) + '%'; } });
 api.v31.onUsage((u) => { S.usage[u.profileId] = u; if (u.profileId === S.sel) drawCard(); });
 api.logs.onSelect((id) => { loadSessions().then(() => select(id)); });
 api.logs.onNew((id) => { delete S.progress[id]; loadSessions().then(() => { if (S.sel === id || !S.sel) select(id); else drawList(); }); });

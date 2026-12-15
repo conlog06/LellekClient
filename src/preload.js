@@ -72,6 +72,12 @@ contextBridge.exposeInMainWorld('lellek', {
   contentMeta: invoke('content:meta'),
   // 3.0
   hud: { status: invoke('hud:status'), set: invoke('hud:set') },
+  v33: { ctInfo: invoke('ct:info'), ctJoin: invoke('ct:join'), ctAdminConfig: invoke('ct:adminConfig'), newsPost: invoke('news:post'), newsDelete: invoke('news:delete'), crashesList: invoke('crashes:list'),
+    fpsHistory: invoke('fps:history'), onFps: on('perf:fps'), benchCheck: invoke('bench:check'), benchStart: invoke('bench:start'), benchApply: invoke('bench:apply'), onBench: on('bench:result'), gpu: invoke('sys:gpu'),
+    syncPick: invoke('sync:pick'), syncClear: invoke('sync:clear'), syncStatus: invoke('sync:status'), syncPush: invoke('sync:push'), syncPull: invoke('sync:pull'),
+    packPublish: invoke('pack:publish'), packMine: invoke('pack:mine'), packUnpublish: invoke('pack:unpublish'), packPreview: invoke('pack:preview'), packInstall: invoke('pack:install'), packCheck: invoke('pack:checkUpdates'), packUpdate: invoke('pack:update'), packSetAuto: invoke('pack:setAuto'), onPackUpdated: on('pack:updated'), onPackUpdates: on('pack:updates'),
+    worldShare: invoke('world:shareStart'), onWorldShared: on('world:shared'), onWorldShareEnded: on('world:shareEnded'),
+    crashSend: invoke('crash:send'), crashPreview: invoke('crash:preview'), onCrashAsk: on('crash:ask'), onProfilesChanged: on('profiles:changed') },
   v32: { focusMain: invoke('app:focusMain'), onGoto: on('nav:goto'), notifTest: invoke('notif:test') },
   v31: { launchStats: invoke('launch:stats'), usage: invoke('perf:usage'), onUsage: on('perf:usage'), onGame: on('perf:game'), onReady: on('perf:ready'), onShot: on('shot:new'),
     watchList: invoke('watch:list'), watchToggle: invoke('watch:toggle'),

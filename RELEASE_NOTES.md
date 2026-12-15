@@ -4,6 +4,19 @@
 - **Mac mit M1–M4 (Apple Silicon):** `LellekClient-Mac-AppleSilicon.dmg` (oder `.zip`)
 - **Mac mit Intel:** `LellekClient-Mac-Intel.dmg` (oder `.zip`)
 
+## Neu in 3.3
+
+- **CrafterTeam auf der Startseite**: Spielerzahl, Neuigkeiten/Events und „Beitreten“ – legt bei Bedarf eine passende Instanz an. Admins legen die Adresse für alle fest und schreiben Neuigkeiten direkt im Launcher
+- **FPS-Verlauf** pro Instanz (mit LellekHUD 1.5): Durchschnitt, 1 %-Tief und was eine Mod-Änderung gebracht hat
+- **Grafik-Benchmark**: misst die FPS bei mehreren Sichtweiten und empfiehlt die beste für dein Ziel (60–240 FPS)
+- **Shader-Empfehlung** nach Grafikkarte und Vergleich nebeneinander; Iris wird bei Shadern automatisch mitinstalliert
+- **Cloud-Sync** über einen Cloud-Ordner (OneDrive, Google Drive, Dropbox): Instanzen, Mod-Listen, Configs, Tasten, Serverliste
+- **Modpacks teilen**: Instanz als Code veröffentlichen, Freunde lösen ihn ein
+- **Automatische Modpack-Updates**: Änderungen kommen bei allen beim nächsten Start an (abschaltbar)
+- **Welten mit Freunden spielen** ohne Server – über e4mc, Freunde einladen mit einem Klick
+- **Absturzberichte** – anonym und nur auf Wunsch; Admins sehen sie gesammelt im Launcher
+- Log-Fenster zeigt jetzt auch die FPS
+
 ## Neu in 3.2.3
 
 - Behoben: Absturz beim Öffnen des Spielfensters (Code 3221225477) auf Laptops mit zwei Grafikkarten
